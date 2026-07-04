@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cut Flow - Initialization</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@400;700&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #030305;
+            --accent-glow: #00f0ff;
+            --accent-purple: #8a2be2;
+            --text-light: #ffffff;
+            --text-dim: #888899;
+            --cut-angle: -21.8deg;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--bg-deep);
+            color: var(--text-light);
+            font-family: 'Outfit', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Revealed App Content */
+        .app-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: scale(0.9);
+            transition: opacity 1s ease 0.8s, transform 1s ease 0.8s;
+            z-index: 1;
+            background: #000000;
+            background-image: radial-gradient(circle at center, #111111 0%, #000000 100%);
+        }
+
+        .app-container.active {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .final-logo {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 5rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+            text-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+            z-index: 5;
+        }
+
+        /* Split Screen Overlay */
+        .split-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        .split-half {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(5, 5, 10, 0.6), rgba(5, 5, 10, 0.8)), url('bg.png');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            pointer-events: auto;
+            transition: transform 1.2s cubic-bezier(0.77, 0, 0.175, 1);
+            overflow: hidden;
+        }
+
+        /* Text inside the halves so it splits perfectly */
+        .split-content {
+            position: absolute;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .intro-title {
+            font-family: 'Syncopate', sans-serif;
+            font-size: 6rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: -3px;
+            text-transform: uppercase;
+            margin: 0;
+            position: relative;
+            text-shadow: 0 10px 30px rgba(0,0,0,0.8);
+        }
+
+        .intro-subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            color: var(--text-dim);
+            letter-spacing: 15px;
+            text-transform: uppercase;
+            margin-top: 10px;
+        }
+
+        /* Top Left Half */
+        .half-top {
+            clip-path: polygon(0 0, 100% 0, 100% 30%, 0 70%);
+            transform-origin: top left;
+        }
+        
+        .half-top .split-content {
+            clip-path: polygon(0 0, 100% 0, 100% 30%, 0 70%);
+        }
+
+        /* Bottom Right Half */
+        .half-bottom {
+            clip-path: polygon(0 70%, 100% 30%, 100% 100%, 0 100%);
+            transform-origin: bottom right;
+        }
+        
+        .half-bottom .split-content {
+            clip-path: polygon(0 70%, 100% 30%, 100% 100%, 0 100%);
+        }
+
+        /* Laser Line Effect */
+        .laser-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 150vw;
+            height: 3px;
+            background: #fff;
+            box-shadow: 0 0 20px 5px var(--accent-glow), 0 0 50px var(--accent-purple);
+            transform: translate(-50%, -50%) rotate(var(--cut-angle)) scaleX(0); 
+            z-index: 15;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* Center Action Button */
+        .action-center {
+            position: absolute;
+            top: 75%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            z-index: 20;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .action-ring {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.05);
+            border-top: 2px solid var(--accent-glow);
+            border-bottom: 2px solid var(--accent-purple);
+            animation: spin 3s linear infinite;
+        }
+
+        .action-core {
+            width: 60px;
+            height: 60px;
+            background: rgba(20, 20, 25, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            color: #fff;
+        }
+
+        .action-center:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .action-center:hover .action-core {
+            background: rgba(0, 240, 255, 0.1);
+            box-shadow: 0 0 30px rgba(0, 240, 255, 0.4);
+            border-color: var(--accent-glow);
+            color: var(--accent-glow);
+        }
+
+        .action-center:hover .action-ring {
+            animation: spin 1s linear infinite;
+        }
+
+        .razor-icon {
+            font-size: 24px;
+            transition: transform 0.3s ease;
+        }
+
+        .action-center:hover .razor-icon {
+            transform: scale(1.2);
+        }
+
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Animations */
+        @keyframes laserShoot {
+            0% { transform: translate(-50%, -50%) rotate(var(--cut-angle)) scaleX(0); opacity: 1; }
+            40% { transform: translate(-50%, -50%) rotate(var(--cut-angle)) scaleX(1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) rotate(var(--cut-angle)) scaleX(1); opacity: 0; }
+        }
+
+        .cut-active .laser-line {
+            animation: laserShoot 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+        }
+
+        .cut-active .action-center {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0) rotate(180deg);
+            pointer-events: none;
+        }
+
+        /* Diagonal Slide Away */
+        .cut-active .half-top {
+            transform: translate(-10%, -15%);
+            opacity: 0;
+            transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1) 0.3s, opacity 1s ease 0.8s;
+        }
+
+        .cut-active .half-bottom {
+            transform: translate(10%, 15%);
+            opacity: 0;
+            transition: transform 1.5s cubic-bezier(0.19, 1, 0.22, 1) 0.3s, opacity 1s ease 0.8s;
+        }
+        
+        /* Interactive App button inside */
+        .start-btn {
+            padding: 16px 45px;
+            font-family: 'Syncopate', sans-serif;
+            font-size: 1rem;
+            font-weight: 700;
+            color: #fff;
+            background: transparent;
+            border: 2px solid #ffffff;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            position: relative;
+            overflow: hidden;
+            margin-top: 20px;
+            z-index: 5;
+        }
+
+        .start-btn:hover {
+            background: #ffffff;
+            color: #000000;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+            letter-spacing: 5px;
+        }
+
+        /* Editing HUD Elements */
+        .hud-top-left, .hud-top-right, .hud-bottom-left, .hud-bottom-right {
+            position: absolute;
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.9rem;
+            color: #666;
+            letter-spacing: 2px;
+            z-index: 2;
+        }
+
+        .hud-top-left { top: 30px; left: 40px; }
+        .hud-top-right { top: 30px; right: 40px; text-align: right; }
+        .hud-bottom-left { bottom: 30px; left: 40px; }
+        .hud-bottom-right { bottom: 30px; right: 40px; text-align: right; }
+
+        .hud-accent {
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .hud-bracket {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255,255,255,0.2);
+            z-index: 2;
+        }
+
+        .bracket-tl { top: 50%; left: 50%; transform: translate(-300px, -150px); border-right: none; border-bottom: none; }
+        .bracket-tr { top: 50%; right: 50%; transform: translate(300px, -150px); border-left: none; border-bottom: none; }
+        .bracket-bl { bottom: 50%; left: 50%; transform: translate(-300px, 150px); border-right: none; border-top: none; }
+        .bracket-br { bottom: 50%; right: 50%; transform: translate(300px, 150px); border-left: none; border-top: none; }
+
+        /* Mobile View Responsiveness */
+        @media (max-width: 768px) {
+            .intro-title { font-size: 14vw; letter-spacing: 0; }
+            .intro-subtitle { font-size: 0.8rem; letter-spacing: 8px; }
+            .final-logo { font-size: 12vw; letter-spacing: 1px; }
+            
+            .action-center { width: 70px; height: 70px; }
+            .action-core { width: 45px; height: 45px; }
+            .razor-icon { font-size: 18px; }
+            
+            .hud-top-left, .hud-top-right, .hud-bottom-left, .hud-bottom-right {
+                font-size: 0.6rem;
+                letter-spacing: 1px;
+            }
+            .hud-top-left { top: 15px; left: 15px; }
+            .hud-top-right { top: 15px; right: 15px; }
+            .hud-bottom-left { bottom: 15px; left: 15px; }
+            .hud-bottom-right { bottom: 15px; right: 15px; }
+            
+            .hud-bracket { width: 20px; height: 20px; }
+            .bracket-tl { transform: translate(-42vw, -20vh); }
+            .bracket-tr { transform: translate(42vw, -20vh); }
+            .bracket-bl { transform: translate(-42vw, 20vh); }
+            .bracket-br { transform: translate(42vw, 20vh); }
+            
+            .start-btn { padding: 12px 30px; font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Revealed Workspace -->
+    <div class="app-container" id="appContent">
+        
+        <!-- HUD Elements -->
+        <div class="hud-top-left"><span class="hud-accent">REC</span> 00:00:00:00</div>
+        <div class="hud-top-right">1920x1080<br>60FPS</div>
+        <div class="hud-bottom-left">WORKSPACE: MAIN</div>
+        <div class="hud-bottom-right">SYS: ONLINE</div>
+        
+        <!-- Framing Brackets -->
+        <div class="hud-bracket bracket-tl"></div>
+        <div class="hud-bracket bracket-tr"></div>
+        <div class="hud-bracket bracket-bl"></div>
+        <div class="hud-bracket bracket-br"></div>
+
+        <div class="final-logo">CUT FLOW</div>
+        <p style="color: #888888; margin-bottom: 20px; font-size: 1.1rem; letter-spacing: 4px; font-weight: 300; text-transform: uppercase; z-index: 5;">
+            The timeline is yours.
+        </p>
+        <button class="start-btn">Enter Workspace</button>
+    </div>
+
+    <!-- Split Screen Overlay -->
+    <div class="split-overlay" id="splitOverlay">
+        
+        <!-- Full Screen before cut (prevents visible seam) -->
+        <div class="split-half full-screen" id="fullScreen">
+            <div class="split-content">
+                <h1 class="intro-title">CUT FLOW</h1>
+                <div class="intro-subtitle">Studio Environment</div>
+            </div>
+        </div>
+
+        <!-- Top Left Polygon -->
+        <div class="split-half half-top" id="halfTop" style="display: none;">
+            <div class="split-content">
+                <h1 class="intro-title">CUT FLOW</h1>
+                <div class="intro-subtitle">Studio Environment</div>
+            </div>
+        </div>
+
+        <!-- Bottom Right Polygon -->
+        <div class="split-half half-bottom" id="halfBottom" style="display: none;">
+            <div class="split-content">
+                <h1 class="intro-title">CUT FLOW</h1>
+                <div class="intro-subtitle">Studio Environment</div>
+            </div>
+        </div>
+
+        <!-- The Glowing Slice Line -->
+        <div class="laser-line"></div>
+    </div>
+
+    <!-- Center Cut Button -->
+    <div class="action-center" id="cutAction" title="Initialize Cut Flow">
+        <div class="action-ring"></div>
+        <div class="action-core">
+            <div class="razor-icon">✂️</div>
+        </div>
+    </div>
+
+    <script>
+        const cutAction = document.getElementById('cutAction');
+        const splitOverlay = document.getElementById('splitOverlay');
+        const appContent = document.getElementById('appContent');
+
+        // Dynamically calculate cut angle based on screen aspect ratio
+        // The cut path is from (0vw, 70vh) to (100vw, 30vh), dy = 40vh, dx = 100vw
+        function updateCutAngle() {
+            const dx = window.innerWidth;
+            const dy = window.innerHeight * 0.4;
+            const angleRad = Math.atan2(dy, dx);
+            const angleDeg = angleRad * (180 / Math.PI);
+            document.documentElement.style.setProperty('--cut-angle', `-${angleDeg}deg`);
+        }
+        
+        window.addEventListener('resize', updateCutAngle);
+        updateCutAngle(); // Initial call
+
+        cutAction.addEventListener('click', () => {
+            // Swap full screen for pre-clipped halves to prevent seam before clicking
+            document.getElementById('fullScreen').style.display = 'none';
+            document.getElementById('halfTop').style.display = 'flex';
+            document.getElementById('halfBottom').style.display = 'flex';
+            
+            // Allow DOM to update display states before animating
+            setTimeout(() => {
+                // Trigger the slice and laser animations
+                document.body.classList.add('cut-active');
+                
+                // Bring the app interface into view
+                appContent.classList.add('active');
+            }, 20);
+            
+            // Remove the overlay from DOM entirely after animation completes
+            setTimeout(() => {
+                splitOverlay.style.display = 'none';
+                cutAction.style.display = 'none';
+            }, 2500);
+        });
+    </script>
+</body>
+</html>
